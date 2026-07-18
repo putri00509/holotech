@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>HOLOTECH | Kuis Interaktif AR</title>
+    
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="assets/js/aframe-ar-nft.js"></script>
+    <script src="assets/js/audio-manager.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/quiz.js"></script>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /*=========================================
+        DARK CYBERPUNK THEME INTEGRATION
+        =========================================*/
+        :root {
+            --bg-main: #06060e;
+            --panel-bg: rgba(13, 13, 29, 0.85);
+            --border-neon: rgba(139, 92, 246, 0.3);
+            
+            --cyan: #00f0ff;
+            --violet: #8b5cf6;
+            --pink: #ff007f;
+            --green: #00ff87;
+            --white: #ffffff;
+            
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+        }
+
+        /*=========================================
+        CYBER GRID DECORATION BACKGROUND
+        =========================================*/
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.02) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.02) 1.5px, transparent 1.5px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .cyber-scanline {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%);
+            z-index: 2;
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        /*=========================================
+        ARJS CAMERA LOADER
+        =========================================*/
+        .arjs-loader {
+            height: 100%;
+            width: 100%;
+            position: absolute;
+            top: 0; left: 0;
+            background-color: #020205;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .arjs-loader div {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+
+        /*=========================================
+        HIGH-TECH QUIZ INTERFACE MODAL
+        =========================================*/
+        #quiz-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(4, 4, 10, 0.75); 
+            backdrop-filter: blur(8px); 
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 20000;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .quiz-modal {
+            background: var(--panel-bg);
+            border: 2px solid var(--border-neon);
+            padding: 35px 30px;
+            border-radius: 30px; 
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 92, 246, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        .quiz-modal::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+        }
+
+        #quiz-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--white);
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        #quiz-title i {
+            color: var(--cyan);
+            filter: drop-shadow(0 0 5px var(--cyan));
+        }
+
+        #question-text {
+            font-size: 1.15rem;
+            color: #e2e8f0;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-weight: 500;
+            text-align: left;
+            background: rgba(6, 6, 14, 0.4);
+            padding: 15px 20px;
+            border-radius: 14px;
+            border-left: 3px solid var(--cyan);
+        }
+
+        /*=========================================
+        CYBER BUTTONS (OPTIONS)
+        =========================================*/
+        .quiz-btn {
+            display: block;
+            width: 100%;
+            margin: 14px 0;
+            padding: 16px 20px;
+            cursor: pointer;
+            background: rgba(13, 13, 29, 0.6);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 14px;
+            color: #cbd5e1;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: 'Poppins', sans-serif;
+            text-align: left; 
+            transition: all 0.25s ease;
+        }
+
+        .quiz-btn:hover {
+            background: rgba(0, 240, 255, 0.08);
+            border-color: var(--cyan);
+            color: var(--white);
+            transform: translateY(-2px); 
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+
+        .quiz-btn:active {
+            transform: translateY(0);
+        }
+
+        /*=========================================
+        RESULT PANEL
+        =========================================*/
+        #quiz-result {
+            padding: 20px 0;
+        }
+
+        #score-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--green);
+            margin-bottom: 25px;
+            text-shadow: 0 0 20px rgba(0, 255, 135, 0.4);
+        }
+
+        #close-quiz-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 14px 35px;
+            margin: 5px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--pink); 
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        #close-quiz-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--pink);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body style="margin : 0px; overflow: hidden;">
+
+    <!-- Background Matrix FX -->
+    <div class="cyber-grid"></div>
+    <div class="cyber-scanline"></div>
+
+    <!-- AR Engine Loader Overlay -->
+    <div class="arjs-loader">
+        <div style="font-size: 2.5rem;"><i class="fas fa-circle-notch fa-spin"></i></div>
+        <div>MEMUAT SISTEM HOLOTECH AR...</div>
+    </div>
+
+    <!-- Kuis Modal Dashboard -->
+    <div id="quiz-container" class="hidden">
+        <div class="quiz-modal">
+            <!-- UPDATE JUDUL TERINTEGRASI -->
+            <h2 id="quiz-title"><i class="fas fa-robot"></i> KUIS HOLOTECH</h2>
+            
+            <div id="question-area">
+                <p id="question-text"></p>
+                <div id="options-container"></div>
+            </div>
+            
+            <div id="quiz-result" class="hidden">
+                <div style="font-size: 3.5rem; color: var(--green); margin-bottom: 10px;"><i class="fas fa-shield-halved"></i></div>
+                <p id="score-text"></p>
+                <button id="close-quiz-btn">KEMBALI KE SCANNER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Web AR Scene Engine -->
+    <a-scene vr-mode-ui="enabled: false;" renderer="logarithmicDepthBuffer: true; precision: medium;" embedded arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false; assets/markersAreaEnabled: false">    
+        <a-nft type="nft" url="assets/marker/motherboard/motherboard" data-component="motherboard"></a-nft>
+        <a-nft type="nft" url="assets/marker/gpu/gpu" data-component="gpu"></a-nft>
+        <a-nft type="nft" url="assets/marker/hardisk/hardisk" data-component="hardisk"></a-nft>
+        <a-nft type="nft" url="assets/marker/monitor/monitor" data-component="monitor"></a-nft>
+        <a-nft type="nft" url="assets/marker/procesor/procesor" data-component="processor"></a-nft>
+        <a-nft type="nft" url="assets/marker/psu/psu" data-component="psu"></a-nft>
+        <a-nft type="nft" url="assets/marker/ram/ram" data-component="ram"></a-nft>
+        <a-nft type="nft" url="assets/marker/keyboard/keyboard" data-component="keyboard"></a-nft>
+        <a-nft type="nft" url="assets/marker/mouse/mouse" data-component="mouse"></a-nft>
+        <a-nft type="nft" url="assets/marker/printer/printer" data-component="printer"></a-nft>
+        <a-nft type="nft" url="assets/marker/speaker/speaker" data-component="speaker"></a-nft>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+    
+<script>
+    // ==========================================
+    // 1. TOMBOL KEMBALI KE MENU UTAMA (CYBERPUNK STYLED)
+    // ==========================================
+    const backButton = document.createElement('a');
+    backButton.href = 'index.html';
+    backButton.innerHTML = '<i class="fas fa-arrow-left"></i> Menu Utama';
+
+    backButton.setAttribute('style', `
+        position: fixed;
+        top: 25px;
+        left: 25px;
+        z-index: 15000;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 24px;
+        background: rgba(13, 13, 29, 0.8);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #00f0ff;
+        text-decoration: none;
+        font-family: 'Orbitron', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        border-radius: 50px;
+        border: 2px solid #00f0ff;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    `);
+
+    backButton.addEventListener('mouseenter', () => {
+        backButton.style.transform = 'translateY(-3px) scale(1.03)';
+        backButton.style.background = '#00f0ff';
+        backButton.style.color = '#000000';
+        backButton.style.boxShadow = '0 0 25px #00f0ff';
+    });
+
+    backButton.addEventListener('mouseleave', () => {
+        backButton.style.transform = 'translateY(0) scale(1)';
+        backButton.style.background = 'rgba(13, 13, 29, 0.8)';
+        backButton.style.color = '#00f0ff';
+        backButton.style.boxShadow = '0 0 15px rgba(0, 240, 255, 0.3)';
+    });
+
+    document.body.appendChild(backButton);
+
+    // ==========================================
+    // 2. LIFECYCLE MONITORING AR & MARKER
+    // ==========================================
+    window.addEventListener('load', () => {
+        const scene = document.querySelector('a-scene');
+        if (!scene) return;
+
+        const markers = document.querySelectorAll('a-nft');
+        markers.forEach(marker => {
+            const url = marker.getAttribute('url');
+            const name = url ? url.split('/').pop() : "Unknown";
+
+            marker.addEventListener('markerFound', () => {
+                document.body.style.boxShadow = "inset 0 0 50px rgba(0, 240, 255, 0.6)"; 
+                setTimeout(() => document.body.style.boxShadow = "none", 600);
+                
+                startQuiz(name);
+            });
+        });
+    });
+
+    // ==========================================
+    // 3. RUNTIME DATA PROTECTION SYSTEM
+    // ==========================================
+    function startQuiz(componentName) {
+        const cleanName = componentName.trim();
+        if (!quizData[cleanName]) return;
+
+        const container = document.getElementById('quiz-container');
+        if (!container) return;
+
+        if (currentComponent === cleanName && !container.classList.contains('hidden')) return;
+
+        currentComponent = cleanName;
+        currentQuestionIndex = 0;
+        score = 0;
+
+        container.classList.remove('hidden');
+        showQuestion();
+    }
+
+    // ==========================================
+    // 4. AUDIO ENGINE INTEGRATION
+    // ==========================================
+    window.addEventListener('load', () => {
+        const markers = document.querySelectorAll('a-nft');
+        markers.forEach(marker => {
+            const componentName = marker.getAttribute('data-component');
+            const audioPath = marker.getAttribute('data-audio');
+
+            if (componentName && audioPath) {
+                audioManager.initAudio(componentName, audioPath);
+
+                marker.addEventListener('markerFound', () => {
+                    audioManager.playAudio(componentName);
+                });
+
+                marker.addEventListener('markerLost', () => {
+                    audioManager.stopAudio(componentName);
+                });
+            }
+        });
+    });
+</script>
+</body>
+</html>

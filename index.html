@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOLOTECH | Dunia Komputer AR</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        /*=========================
+        DARK CYBERPUNK HIGH-TECH THEME
+        =========================*/
+        :root {
+            --bg-main: #06060e;
+            --panel-bg: rgba(13, 13, 29, 0.7);
+            --border-neon: rgba(139, 92, 246, 0.25);
+            
+            /* Neon Highlights */
+            --cyan: #00f0ff;
+            --violet: #8b5cf6;
+            --pink: #ff007f;
+            --green: #00ff87;
+            --white: #ffffff;
+            
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        /*=========================
+        RESET & BASE
+        =========================*/
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        /*=========================
+        WELCOME PRELOADER (CYBER GLITCH)
+        =========================*/
+        #gaming-preloader {
+            position: fixed;
+            inset: 0;
+            background: #020205;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .preloader-content {
+            text-align: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        .preloader-logo {
+            font-size: 4.5rem;
+            color: var(--cyan);
+            margin-bottom: 10px;
+            animation: preloaderPulse 2s infinite ease-in-out;
+        }
+
+        .preloader-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            background: linear-gradient(to right, var(--cyan), var(--violet), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+        }
+
+        .preloader-subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 4px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+        }
+
+        .boot-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--pink);
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 0 0 8px rgba(255, 0, 127, 0.4);
+        }
+
+        .enter-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            padding: 15px 45px;
+            background: transparent;
+            color: var(--cyan);
+            border: 2px solid var(--cyan);
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s forwards;
+            animation-delay: 2.5s;
+            transition: all 0.3s;
+        }
+
+        .enter-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 30px var(--cyan);
+            transform: scale(1.05);
+        }
+
+        @keyframes preloaderPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px var(--cyan)); }
+            50% { transform: scale(1.1); filter: drop-shadow(0 0 20px var(--pink)); }
+        }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+
+        /*=========================
+        CYBER GRID BACKGROUND
+        =========================*/
+        .cyber-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1.5px, transparent 1.5px);
+            background-size: 45px 45px;
+            pointer-events: none;
+            z-index: -4;
+        }
+
+        .cyber-scanline {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: -3;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /*=========================
+        CONTAINER
+        =========================*/
+        .container {
+            width: min(1050px, 95%);
+            margin: auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /*=========================
+        HERO SECTION + SHOCKWAVE ANIMATION
+        =========================*/
+        .hero {
+            text-align: center;
+            padding: 65px 30px;
+            position: relative;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-neon);
+            border-radius: 35px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), inset 0 0 20px rgba(139, 92, 246, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            margin-bottom: 45px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+        }
+
+        /* Shockwave (Gelombang Kejut) Area */
+        .robot-container {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Lapisan Gelombang Kejut Lingkaran */
+        .shockwave {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--cyan);
+            border-radius: 50%;
+            opacity: 0;
+            animation: waveShock 3s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+        }
+        .shockwave:nth-child(2) { animation-delay: 1s; border-color: var(--violet); }
+        .shockwave:nth-child(3) { animation-delay: 2s; border-color: var(--pink); }
+
+        .robot-core {
+            width: 130px;
+            height: 130px;
+            background: #0d0d21;
+            border: 2px solid var(--cyan);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4.2rem;
+            color: var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.2), inset 0 0 15px rgba(0, 240, 255, 0.2);
+            z-index: 2;
+            animation: robotFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes waveShock {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; border-width: 1px; }
+        }
+        @keyframes robotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); filter: drop-shadow(0 0 15px rgba(0, 240, 255, 0.4)); }
+        }
+
+        .hero-text .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 240, 255, 0.07);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            padding: 8px 22px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--cyan);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(0, 240, 255, 0.5);
+        }
+
+        .hero-text h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5.5rem;
+            font-weight: 900;
+            letter-spacing: 12px;
+            background: linear-gradient(45deg, var(--white), var(--cyan), var(--violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.2));
+        }
+
+        /*=========================
+        HARDWARE BAR (11 CYBER CHIPS)
+        =========================*/
+        .hardware-bar {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 12px 5px;
+            margin-bottom: 45px;
+            scrollbar-width: none;
+            cursor: grab;
+            user-select: none;
+        }
+        .hardware-bar::-webkit-scrollbar { display: none; }
+
+        .hardware {
+            flex: 0 0 auto;
+            background: rgba(13, 13, 29, 0.8);
+            border: 1px solid rgba(0, 240, 255, 0.15);
+            padding: 14px 26px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cbd5e1;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .hardware i { color: var(--cyan); font-size: 1.2rem; }
+        .hardware:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.08);
+            color: var(--white);
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        /*=========================
+        GAME MENU CARDS
+        =========================*/
+        .game-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 30px;
+            margin-bottom: 45px;
+        }
+
+        .game-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-neon);
+            border-radius: 30px;
+            padding: 45px 25px;
+            text-decoration: none;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(15px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .game-card.explore { --card-glow: var(--cyan); }
+        .game-card.quiz { --card-glow: var(--violet); }
+        .game-card.marker { --card-glow: var(--green); }
+
+        .game-card:hover {
+            border-color: var(--card-glow);
+            background: rgba(20, 20, 43, 0.8);
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 25px cubic-bezier(var(--card-glow), 0.3);
+        }
+
+        /* Icon Animation: Smooth Floating & Rotate 360 on Hover */
+        .menu-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 24px;
+            background: rgba(6, 6, 14, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            color: var(--card-glow);
+            margin-bottom: 25px;
+            box-shadow: inset 0 0 15px rgba(255,255,255,0.02);
+            animation: iconFloat 4s ease-in-out infinite;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.3s, border-color 0.3s;
+        }
+
+        .game-card.explore .menu-icon { animation-delay: 0s; }
+        .game-card.quiz .menu-icon { animation-delay: 0.3s; }
+        .game-card.marker .menu-icon { animation-delay: 0.6s; }
+
+        .game-card:hover .menu-icon {
+            transform: scale(1.15) rotate(360deg);
+            border-color: var(--card-glow);
+            color: var(--white);
+            background: var(--card-glow);
+            box-shadow: 0 0 20px var(--card-glow);
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .game-card h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            background: transparent;
+            border: 2px solid var(--card-glow);
+            color: var(--card-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            margin-top: auto;
+        }
+        .game-card:hover .start-btn {
+            background: var(--card-glow);
+            color: #000;
+            box-shadow: 0 0 20px rgba(var(--card-glow), 0.4);
+        }
+
+        /*=========================
+        BOTTOM DECORATIVE ICONS
+        =========================*/
+        .bottom-icons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-size: 1.6rem;
+            color: rgba(0, 240, 255, 0.1);
+            margin-top: 20px;
+        }
+
+        @media(max-width: 768px) {
+            .hero-text h1 { font-size: 3.2rem; letter-spacing: 6px; }
+            .game-menu { grid-template-columns: 1fr; }
+            .robot-container { width: 140px; height: 140px; }
+            .robot-core { width: 100px; height: 100px; font-size: 3.2rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- GAMING WELCOME PRELOADER (CYBER STYLISH) -->
+    <div id="gaming-preloader">
+        <div class="preloader-content">
+            <div class="preloader-logo">
+                <i class="fas fa-satellite-dish"></i>
+            </div>
+            <h2 class="preloader-title">HOLOTECH</h2>
+            <p class="preloader-subtitle">Dunia Komputer AR</p>
+            
+            <div class="boot-text" id="bootText">CONNECTING TO MATRIX...</div>
+            
+            <button class="enter-btn" onclick="enterSystem()">Masuk Sistem</button>
+        </div>
+    </div>
+
+    <div class="cyber-grid"></div>
+    <div class="cyber-scanline"></div>
+
+    <div class="container">
+        <!-- HERO SECTION -->
+        <header class="hero">
+            <div class="robot-container">
+                <div class="shockwave"></div>
+                <div class="shockwave"></div>
+                <div class="shockwave"></div>
+                <div class="robot-core">
+                    <i class="fas fa-robot"></i>
+                </div>
+            </div>
+            <div class="hero-text">
+                <div class="badge">
+                    <i class="fas fa-bolt"></i> WEB AUGMENTED REALITY SYSTEM
+                </div>
+                <h1>HOLOTECH</h1>
+            </div>
+        </header>
+
+        <!-- HARDWARE BAR (11 ELEMEN UTAMA + PENDUKUNG) -->
+        <section class="hardware-bar" id="hardwareBar">
+            <div class="hardware"><i class="fas fa-desktop"></i><span>Monitor</span></div>
+            <div class="hardware"><i class="fas fa-keyboard"></i><span>Keyboard</span></div>
+            <div class="hardware"><i class="fas fa-computer-mouse"></i><span>Mouse</span></div>
+            <div class="hardware"><i class="fas fa-memory"></i><span>RAM</span></div>
+            <div class="hardware"><i class="fas fa-microchip"></i><span>Processor</span></div>
+            <div class="hardware"><i class="fas fa-server"></i><span>Harddisk</span></div>
+            <div class="hardware"><i class="fas fa-print"></i><span>Printer</span></div>
+            <div class="hardware"><i class="fas fa-volume-high"></i><span>Speaker</span></div>
+            <div class="hardware"><i class="fas fa-sd-card"></i><span>Motherboard</span></div>
+            <div class="hardware"><i class="fas fa-plug"></i><span>Power Supply</span></div>
+        </section>
+
+        <!-- GAME MENU CARDS -->
+        <section class="game-menu">
+            <a href="ar.html" class="game-card explore">
+                <div class="menu-icon"><i class="fas fa-camera-retro"></i></div>
+                <h2>Belajar AR</h2>
+                <div class="start-btn"><i class="fas fa-play"></i> Mulai Scan</div>
+            </a>
+            <a href="quiz.html" class="game-card quiz">
+                <div class="menu-icon"><i class="fas fa-trophy"></i></div>
+                <h2>Quiz Seru</h2>
+                <div class="start-btn"><i class="fas fa-gamepad"></i> Main Quiz</div>
+            </a>
+            <a href="marker.html" class="game-card marker">
+                <div class="menu-icon"><i class="fas fa-qrcode"></i></div>
+                <h2>Lihat Marker</h2>
+                <div class="start-btn"><i class="fas fa-download"></i> Buka Marker</div>
+            </a>
+        </section>
+
+        <!-- DECORATIVE BOTTOM ICONS -->
+        <section class="bottom-icons">
+            <i class="fas fa-network-wired"></i>
+            <i class="fas fa-terminal"></i>
+            <i class="fas fa-vr-cardboard"></i>
+            <i class="fas fa-code"></i>
+            <i class="fas fa-shield-halved"></i>
+        </section>
+    </div>
+
+    <div id="particle-container"></div>
+
+    <script>
+        /*=========================================
+                       PRELOADER LOGIC
+        =========================================*/
+        const bootPhrases = [
+            "DECRYPTING ENCRYPTION KEYS...",
+            "LOADING HOLOGRAM INTERFACE...",
+            "SYNCING 11 HARDWARE MARKERS...",
+            "CYBER SYSTEM ACTIVE. READY."
+        ];
+        
+        let phraseIndex = 0;
+        const bootTextEl = document.getElementById("bootText");
+
+        const bootInterval = setInterval(() => {
+            if (phraseIndex < bootPhrases.length) {
+                bootTextEl.innerText = bootPhrases[phraseIndex];
+                phraseIndex++;
+            } else {
+                clearInterval(bootInterval);
+            }
+        }, 600);
+
+        function enterSystem() {
+            const preloader = document.getElementById("gaming-preloader");
+            preloader.style.opacity = "0";
+            preloader.style.transform = "scale(1.1)";
+            setTimeout(() => {
+                preloader.style.display = "none";
+            }, 800);
+        }
+
+        /*=========================================
+                    DRAG TO SCROLL BAR
+        =========================================*/
+        const slider = document.getElementById('hardwareBar');
+        let isDown = false;
+        let startX;
+        let scrollLeft;
+
+        slider.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - slider.offsetLeft;
+            scrollLeft = slider.scrollLeft;
+        });
+        slider.addEventListener('mouseleave', () => isDown = false);
+        slider.addEventListener('mouseup', () => isDown = false);
+        slider.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - slider.offsetLeft;
+            const walk = (x - startX) * 2; 
+            slider.scrollLeft = scrollLeft - walk;
+        });
+
+        /*=========================================
+              DYNAMIC CYBERSTREAM PARTICLES
+        =========================================*/
+        const container = document.getElementById("particle-container");
+        const colors = ['rgba(0, 240, 255, 0.3)', 'rgba(139, 92, 246, 0.3)', 'rgba(255, 0, 127, 0.3)'];
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement("span");
+            p.className = "floating-particle";
+            p.style.left = Math.random() * 100 + "vw";
+            p.style.top = Math.random() * 100 + "vh";
+            p.style.animationDuration = (5 + Math.random() * 5) + "s";
+            p.style.animationDelay = (Math.random() * 3) + "s";
+            p.style.width = (4 + Math.random() * 5) + "px";
+            p.style.height = p.style.width;
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+            container.appendChild(p);
+        }
+
+        /*=========================================
+                     CARD 3D TILT EFFECT
+        =========================================*/
+        document.querySelectorAll(".game-card").forEach(card => {
+            card.addEventListener("mousemove", (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateY = ((x / rect.width) - 0.5) * 15;
+                const rotateX = ((y / rect.height) - 0.5) * -15;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+            });
+            card.addEventListener("mouseleave", () => {
+                card.style.transform = "perspective(1000px) rotateX(0) rotateY(0) translateY(0)";
+            });
+        });
+    </script>
+
+    <style>
+        #particle-container {
+            position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1;
+        }
+        .floating-particle {
+            position: absolute; border-radius: 50%; opacity: 0;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+            animation: particleFloat linear infinite;
+        }
+        @keyframes particleFloat {
+            0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(30px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</body>
+</html>
